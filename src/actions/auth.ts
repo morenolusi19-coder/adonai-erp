@@ -54,7 +54,9 @@ export async function createUser(fd: FormData) {
     password: z.string().min(10, "La contraseña debe tener al menos 10 caracteres."),
     role: z.enum(["admin", "contador", "operador", "lector"]),
   }).safeParse(Object.fromEntries(fd));
-  if (!parsed.success) fail(parsed.error.issues[0].message);
+  if (parsed.success === false) {
+    redirect(`/usuarios?error=${encodeURIComponent(parsed.error.issues[0]?.message ?? "Datos inválidos.")}`);
+  }
   const d = parsed.data;
   try {
     await db.transaction(async (tx) => {
