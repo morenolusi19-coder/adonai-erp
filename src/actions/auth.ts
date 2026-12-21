@@ -12,16 +12,17 @@ import { requireUser } from "@/lib/session";
 
 export async function login(fd: FormData) {
   try {
+    // Auth.js v5 Server Action: dejar que signIn gestione la redirección
+    // solo después de autenticar correctamente.
     await signIn("credentials", {
       username: String(fd.get("username") ?? "").trim(),
       password: String(fd.get("password") ?? ""),
-      redirect: false,
+      redirectTo: "/dashboard",
     });
   } catch (e) {
     if (e instanceof AuthError) redirect("/login?error=1");
     throw e;
   }
-  redirect("/dashboard");
 }
 
 export async function logout() {
