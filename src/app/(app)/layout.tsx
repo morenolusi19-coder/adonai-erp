@@ -11,7 +11,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="shell">
       <aside>
-        <div className="brand">{co?.name}<small>{co?.rif}</small></div>
+        <div className="brand"><div className="brand-lockup"><span className="brand-mark brand-mark-small">A</span><span>ADONAI<small>INDUSTRIAL GROUP</small></span></div><div className="brand-company">{co?.name}<small>{co?.rif}</small></div></div>
         <Nav />
         <div className="who">
           <strong>{user.name}</strong>

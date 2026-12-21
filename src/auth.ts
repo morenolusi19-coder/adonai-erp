@@ -6,7 +6,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { memberships, users } from "@/db/schema";
 
-const creds = z.object({ email: z.string().email(), password: z.string().min(1) });
+const creds = z.object({ username: z.string().trim().min(1).max(80), password: z.string().min(1) });
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true,
@@ -14,11 +14,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   pages: { signIn: "/login" },
   providers: [
     Credentials({
-      credentials: { email: {}, password: {} },
+      credentials: { username: { label: "Usuario", type: "text" }, password: { label: "Contraseña", type: "password" } },
       async authorize(raw) {
         const p = creds.safeParse(raw);
         if (!p.success) return null;
-        const [user] = await db.select().from(users).where(eq(users.email, p.data.email.toLowerCase().trim()));
+        const [user] = await db.select().from(users).where(eq(users.username, p.data.username));
         if (!user || !user.active) return null;
         if (!(await bcrypt.compare(p.data.password, user.passwordHash))) return null;
         const [m] = await db.select().from(memberships).where(eq(memberships.userId, user.id)).limit(1);

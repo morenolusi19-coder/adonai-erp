@@ -19,6 +19,7 @@ const ITEMS = [
   ["/plan-de-cuentas", "Plan de cuentas"],
   ["/periodos", "Períodos contables"],
   ["/configuracion", "Configuración"],
+  ["/usuarios", "Usuarios y accesos"],
 ] as const;
 
 export default function Nav() {

@@ -3,7 +3,7 @@
 Next.js 15 + TypeScript + Neon (Postgres) + Drizzle + Auth.js, listo para Vercel.
 
 **Incluye**
-- Fase 1 (base): login con contraseñas bcrypt, empresa, roles (admin, contador, operador, lector), parámetros fiscales (UT, IVA, IGTF, sustraendo), tasa de cambio, auditoría.
+- Fase 1 (base): login por nombre de usuario y contraseña bcrypt, administración de usuarios, empresa, roles (admin, contador, operador, lector), parámetros fiscales (UT, IVA, IGTF, sustraendo), tasa de cambio, auditoría.
 - Fase 2 (contabilidad núcleo): plan de cuentas, libro diario, libro mayor, balance de comprobación, cierre de períodos y panel que se refresca solo cada 5 s.
 - Motor de asientos (`src/lib/accounting/engine.ts`): único punto de escritura contable. Exige debe = haber, cuentas activas y de movimiento, período abierto y numeración correlativa. Los asientos no se editan: se anulan con reverso.
 
@@ -40,10 +40,10 @@ El motor contable, los reportes, el cierre, las compras y ventas, los pagos, la 
 ## Puesta en marcha
 
 1. **Cree una branch en Neon** (recomendado) para no mezclar con las tablas de Streamlit. Las tablas nuevas no chocan con las viejas, pero así puede probar sin riesgo.
-2. `cp .env.example .env.local` y complete `DATABASE_URL`, `AUTH_SECRET` (`openssl rand -base64 32`) y los datos `SEED_*`.
+2. `cp .env.example .env.local` y complete `DATABASE_URL`, `AUTH_SECRET` (`openssl rand -base64 32`) y los datos `SEED_*`. El usuario administrador inicial se define con `SEED_ADMIN_USERNAME` (por ejemplo `Lgonzalez`) y una contraseña segura en `SEED_ADMIN_PASSWORD`; no use una clave publicada en un chat ni la suba a GitHub.
 3. `npm install`
-4. `npm run db:push`   (crea las tablas; si ya lo ejecutó en fases anteriores, vuelva a ejecutarlo para añadir las nuevas)
-5. `npm run db:seed`   (empresa, administrador, plan de cuentas base y períodos del año)
+4. Si reutiliza una base que ya tenía usuarios, ejecute primero el SQL `migrations/0001_username_auth.sql` en Neon para añadir el nombre de usuario. En una base nueva, omita ese SQL. Luego ejecute `npm run db:push` para crear/actualizar las tablas.
+5. `npm run db:seed` (empresa, administrador por nombre de usuario, plan de cuentas base y períodos del año). En el primer seed, asegúrese de usar una base vacía; no vuelva a ejecutarlo sobre una empresa ya creada.
 6. `npm run dev` → http://localhost:3000
 
 ## Vercel

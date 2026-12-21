@@ -7,5 +7,5 @@ export const WRITERS: Role[] = ["admin", "contador"];
 export async function requireUser() {
   const s = await auth();
   if (!s?.user?.id || !s.user.companyId) redirect("/login");
-  return { ...s.user, name: s.user.name ?? s.user.email ?? "" };
+  return { ...s.user, name: s.user.name ?? "" };
 }
