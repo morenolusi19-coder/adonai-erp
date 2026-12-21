@@ -1,7 +1,7 @@
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { accounts } from "@/db/schema";
-import { createAccount } from "@/actions/accounts";
+import { createAccount, renameAccount } from "@/actions/accounts";
 import Notice from "@/components/Notice";
 import { requireUser, WRITERS } from "@/lib/session";
 
@@ -14,8 +14,8 @@ export default async function PlanDeCuentas({ searchParams }: { searchParams: Pr
   return (
     <>
       <h1>Plan de cuentas</h1>
-      <p className="lead">Las cuentas en negrita agrupan a otras y no reciben movimientos. Solo las demás se usan en asientos.</p>
-      <Notice error={sp.error} ok={sp.ok} />
+      <p className="lead">Las cuentas en negrita agrupan a otras y no reciben movimientos. Puedes ajustar sus nombres sin alterar los códigos ni los movimientos contables.</p>
+      <Notice error={sp.error} ok={sp.ok === "renamed" ? "Nombre de cuenta actualizado." : sp.ok} />
       {WRITERS.includes(u.role) && (
         <form action={createAccount} className="inline">
           <label>Código<input name="code" placeholder="1.1.08" required pattern="\d+(\.\d+)*" /></label>
@@ -29,7 +29,15 @@ export default async function PlanDeCuentas({ searchParams }: { searchParams: Pr
         <tbody>{list.map((a) => (
           <tr key={a.id} className={a.postable ? undefined : "group"}>
             <td className="mono">{a.code}</td>
-            <td style={{ paddingLeft: `${0.75 + (a.code.split(".").length - 1) * 1.25}rem` }}>{a.name}</td>
+            <td style={{ paddingLeft: `${0.75 + (a.code.split(".").length - 1) * 1.25}rem` }}>
+              {WRITERS.includes(u.role) ? (
+                <form action={renameAccount} className="account-rename-form">
+                  <input type="hidden" name="accountId" value={a.id} />
+                  <input aria-label={`Nombre de ${a.code}`} name="name" defaultValue={a.name} maxLength={140} required />
+                  <button className="ghost" type="submit">Guardar</button>
+                </form>
+              ) : a.name}
+            </td>
             <td>{a.type}</td><td>{a.postable ? "Sí" : "No"}</td>
           </tr>
         ))}</tbody>

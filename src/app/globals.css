@@ -359,3 +359,44 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
   .login-card { grid-template-rows: minmax(180px, 28svh) minmax(0, 1fr) auto; }
   .login-card form { padding-top: 1.4rem; padding-bottom: 1.4rem; }
 }
+
+/* Refinamiento visual ERP: tipografía clara, cifras alineadas y navegación agrupada. */
+:root { --sans: "IBM Plex Sans", system-ui, sans-serif; }
+body { font-size: 15px; line-height: 1.55; letter-spacing: .005em; }
+h1 { font-size: clamp(1.55rem, 2vw, 1.9rem); font-weight: 650; letter-spacing: -.035em; }
+h2 { font-size: 1.12rem; font-weight: 650; letter-spacing: -.015em; }
+.shell { grid-template-columns: 268px minmax(0, 1fr); }
+.shell > main { max-width: none; min-width: 0; padding: clamp(1.5rem, 2.5vw, 2.75rem) clamp(1.25rem, 3vw, 3.5rem) 4rem; }
+.app-nav { padding: .7rem .65rem; flex: 1; overflow-y: auto; display: block; }
+.nav-group { margin: .25rem 0 .55rem; }
+.nav-group > summary { display: flex; align-items: center; justify-content: space-between; padding: .62rem .7rem; color: #bdbdbd; font-size: .69rem; font-weight: 700; letter-spacing: .13em; cursor: pointer; list-style: none; border-bottom: 1px solid #ffffff1c; }
+.nav-group > summary::-webkit-details-marker { display: none; }
+.nav-group > summary span { color: #aaa; font-size: .9rem; transition: transform .15s ease; }
+.nav-group:not([open]) > summary span { transform: rotate(-90deg); }
+.nav-group-items { padding: .28rem 0 .2rem; }
+.app-nav .nav-group-items a { display: block; padding: .52rem .8rem .52rem 1rem; margin: .08rem 0; border-left: 3px solid transparent; border-radius: 3px; color: #e5e5e5; font-size: .88rem; line-height: 1.35; text-decoration: none; }
+.app-nav .nav-group-items a:hover { background: #ffffff12; color: #fff; }
+.app-nav .nav-group-items a[aria-current="page"] { background: #3a3a3a; border-left-color: #c8c8c8; color: #fff; font-weight: 600; }
+table { font-size: .92rem; }
+th { font-size: .78rem; letter-spacing: .035em; text-transform: uppercase; }
+th, td { padding: .7rem .85rem; }
+td.n, th.n, .entry-total, .eq .v { font-family: var(--sans); font-variant-numeric: tabular-nums lining-nums; font-feature-settings: "tnum" 1; letter-spacing: 0; }
+.mono { font-family: var(--mono); font-size: .88em; font-variant-numeric: tabular-nums; }
+input, select, textarea, button { font-family: var(--sans); }
+.account-rename-form { display: flex; align-items: center; gap: .45rem; min-width: 250px; }
+.account-rename-form input { width: min(100%, 390px); padding: .4rem .55rem; }
+.account-rename-form button { flex: 0 0 auto; padding: .38rem .65rem; font-size: .82rem; }
+.password-input-wrap { display: flex; width: 100%; align-items: stretch; position: relative; }
+.password-input-wrap input { flex: 1; width: 100%; padding-right: 5.4rem !important; }
+.password-toggle { position: absolute; right: .45rem; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: #444; font-size: .78rem; font-weight: 650; cursor: pointer; padding: .35rem .45rem; border-radius: 3px; }
+.password-toggle:hover { background: #ededed; }
+@media (max-width: 860px) {
+  .shell { grid-template-columns: 1fr; }
+  .shell > aside { position: static; height: auto; min-height: 0; }
+  .app-nav { display: block; max-height: 55vh; }
+  .shell > main { padding: 1.25rem 1rem 3rem; }
+}
+@media (max-width: 560px) {
+  .account-rename-form { min-width: 210px; }
+  .account-rename-form input { min-width: 110px; }
+}

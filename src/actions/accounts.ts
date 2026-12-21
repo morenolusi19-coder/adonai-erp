@@ -45,3 +45,20 @@ export async function createAccount(fd: FormData) {
   revalidatePath("/plan-de-cuentas");
   redirect("/plan-de-cuentas?ok=1");
 }
+
+export async function renameAccount(fd: FormData) {
+  const u = await requireUser();
+  const fail = (m: string): never => redirect(`/plan-de-cuentas?error=${encodeURIComponent(m)}`);
+  if (!WRITERS.includes(u.role)) fail("Su rol no permite modificar el plan de cuentas.");
+  const id = String(fd.get("accountId") ?? "");
+  const name = String(fd.get("name") ?? "").trim();
+  if (!id || name.length < 3 || name.length > 140) fail("El nombre debe tener entre 3 y 140 caracteres.");
+  const [account] = await db.select().from(accounts).where(and(eq(accounts.id, id), eq(accounts.companyId, u.companyId))).limit(1);
+  if (!account) fail("No se encontró la cuenta en esta empresa.");
+  await db.transaction(async (tx) => {
+    await tx.update(accounts).set({ name }).where(and(eq(accounts.id, id), eq(accounts.companyId, u.companyId)));
+    await audit(tx, { companyId: u.companyId, userId: u.id, action: "RENOMBRAR", entity: "accounts", entityId: id, detail: { code: account.code, previousName: account.name, newName: name } });
+  });
+  revalidatePath("/plan-de-cuentas");
+  redirect("/plan-de-cuentas?ok=renamed");
+}

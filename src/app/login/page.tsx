@@ -1,6 +1,7 @@
 import { login } from "@/actions/auth";
 import { isDatabaseInitialized } from "@/db/bootstrap";
 import { redirect } from "next/navigation";
+import PasswordInput from "@/components/PasswordInput";
 
 // Esta página consulta Neon y depende de la sesión/cookies de NextAuth.
 // Evita que Next.js intente prerenderizarla estáticamente.
@@ -21,7 +22,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <p className="login-hint">Ingrese sus credenciales autorizadas.</p>
           {error && <p className="msg err" role="alert">Usuario o contraseña incorrectos.</p>}
           <label>Usuario<input name="username" type="text" autoComplete="username" required autoFocus /></label>
-          <label>Contraseña<input name="password" type="password" autoComplete="current-password" required /></label>
+          <label>Contraseña<PasswordInput name="password" /></label>
           <button className="primary login-submit" type="submit">INGRESAR</button>
         </form>
         <div className="login-foot">Acceso exclusivo para personal autorizado</div>

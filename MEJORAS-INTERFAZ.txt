@@ -1,0 +1,15 @@
+ADONAI ERP - Mejoras de interfaz
+
+Incluye:
+- Navegación lateral agrupada por General, Operaciones, Tesorería, Contabilidad y Administración.
+- Ajustes de tipografía, tablas y alineación de cifras con números tabulares.
+- Control Mostrar/Ocultar en el campo de contraseña del login.
+- Edición del nombre/denominación de cada cuenta desde Plan de cuentas, con auditoría del cambio.
+
+Seguridad contable:
+- La edición habilitada cambia únicamente accounts.name.
+- No modifica códigos, identificadores, jerarquía, tipo, condición postable ni movimientos contables.
+- Los cambios se limitan a la empresa del usuario y requieren un rol incluido en WRITERS.
+- Cada cambio queda registrado en auditoría.
+
+No requiere migraciones ni cambios en Neon.
