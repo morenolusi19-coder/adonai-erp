@@ -2,6 +2,10 @@ import { login } from "@/actions/auth";
 import { isDatabaseInitialized } from "@/db/bootstrap";
 import { redirect } from "next/navigation";
 
+// Esta página consulta Neon y depende de la sesión/cookies de NextAuth.
+// Evita que Next.js intente prerenderizarla estáticamente.
+export const dynamic = "force-dynamic";
+
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   if (!(await isDatabaseInitialized())) redirect("/instalacion");
   const { error } = await searchParams;
