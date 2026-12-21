@@ -1,2 +1,6 @@
 import { redirect } from "next/navigation";
-export default function Home() { redirect("/dashboard"); }
+import { isDatabaseInitialized } from "@/db/bootstrap";
+export const dynamic = "force-dynamic";
+export default async function Home() {
+  redirect(await isDatabaseInitialized() ? "/login" : "/instalacion");
+}

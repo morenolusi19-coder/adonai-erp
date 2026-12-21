@@ -42,15 +42,15 @@ El motor contable, los reportes, el cierre, las compras y ventas, los pagos, la 
 1. **Cree una branch en Neon** (recomendado) para no mezclar con las tablas de Streamlit. Las tablas nuevas no chocan con las viejas, pero así puede probar sin riesgo.
 2. `cp .env.example .env.local` y complete `DATABASE_URL`, `AUTH_SECRET` (`openssl rand -base64 32`) y los datos `SEED_*`. El usuario administrador inicial se define con `SEED_ADMIN_USERNAME` (por ejemplo `Lgonzalez`) y una contraseña segura en `SEED_ADMIN_PASSWORD`; no use una clave publicada en un chat ni la suba a GitHub.
 3. `npm install`
-4. Si reutiliza una base que ya tenía usuarios, ejecute primero el SQL `migrations/0001_username_auth.sql` en Neon para añadir el nombre de usuario. En una base nueva, omita ese SQL. Luego ejecute `npm run db:push` para crear/actualizar las tablas.
-5. `npm run db:seed` (empresa, administrador por nombre de usuario, plan de cuentas base y períodos del año). En el primer seed, asegúrese de usar una base vacía; no vuelva a ejecutarlo sobre una empresa ya creada.
+4. Esta entrega está preparada para una base Neon completamente nueva. Configure en `.env.local` la URL de conexión de esa base, `AUTH_SECRET` y los valores `SEED_*`. Para el primer acceso use temporalmente `SEED_ADMIN_USERNAME="Lgonzalez"` y `SEED_ADMIN_PASSWORD="Adonai2026!"`. Esta clave es solo de arranque: cámbiela inmediatamente después de iniciar sesión desde **Usuarios y accesos**. No la coloque en GitHub ni la deje como clave permanente.
+5. Ejecute `npm run db:setup`. Este comando crea todas las tablas y tipos del esquema con Drizzle y, al terminar, registra la empresa, el usuario administrador, los parámetros fiscales, los períodos y el plan de cuentas inicial. Debe ejecutarse desde su PC, dentro de la carpeta del proyecto y apuntando a la base Neon correcta. Úselo una sola vez sobre la base vacía; no repita el seed sobre una instalación ya inicializada.
 6. `npm run dev` → http://localhost:3000
 
 ## Vercel
 
 1. Suba el proyecto a GitHub e impórtelo en Vercel.
 2. Variables de entorno: `DATABASE_URL` y `AUTH_SECRET`.
-3. Despliegue. Las migraciones y el seed se ejecutan desde su computadora, no desde Vercel.
+3. Antes de iniciar sesión, ejecute `npm run db:setup` desde su PC con `.env.local` apuntando a esa misma base Neon. Vercel no crea automáticamente las tablas ni el primer usuario. Después despliegue o redepliegue la aplicación.
 
 ## Cómo se atan los módulos a contabilidad (fase 3 en adelante)
 

@@ -1,15 +1,15 @@
 import { login } from "@/actions/auth";
+import { isDatabaseInitialized } from "@/db/bootstrap";
+import { redirect } from "next/navigation";
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  if (!(await isDatabaseInitialized())) redirect("/instalacion");
   const { error } = await searchParams;
   return (
     <main className="login">
       <section className="login-card">
         <div className="login-brand">
-          <div className="brand-mark" aria-hidden="true">A</div>
-          <div className="brand-name">ADONAI</div>
-          <div className="brand-subtitle">INDUSTRIAL GROUP</div>
-          <div className="brand-rule" />
+          <img className="login-logo" src="/adonai-logo-completo.png" alt="ADONAI Industrial Group" />
           <p>Sistema de Gestión Empresarial</p>
         </div>
         <form action={login}>
