@@ -22,12 +22,12 @@ const [gasto] = await db.select().from(S.accounts).where(and(eq(S.accounts.compa
 await db.insert(S.taxDocuments).values({ companyId: co.id, kind: "compra", docType: "factura", date: "2026-10-05", partyId: party.id, number: "PREVIA-1", accountId: gasto.id, total: "1160.00", ivaVoucher: "20261000000003" });
 
 // Se deja la base como estaba antes de esta versión: sin tablas nuevas, sin columnas nuevas y sin cuentas nuevas.
-for (const t of ["inventory_movements", "inventory_items", "payroll_lines", "payroll_runs", "payroll_provisions", "employees", "payroll_params", "depreciation_lines", "depreciation_runs", "fixed_assets", "login_attempts"]) await run(`DROP TABLE IF EXISTS ${t}`);
+for (const t of ["open_item_compensations", "inventory_movements", "inventory_items", "payroll_lines", "payroll_runs", "payroll_provisions", "employees", "payroll_params", "depreciation_lines", "depreciation_runs", "fixed_assets", "login_attempts"]) await run(`DROP TABLE IF EXISTS ${t}`);
 await run("ALTER TABLE fiscal_params DROP COLUMN voucher_seq_mode");
 await run("ALTER TABLE third_parties DROP COLUMN email");
 await db.delete(S.accounts).where(and(eq(S.accounts.companyId, co.id), sql`${S.accounts.code} in ('2.1.08','2.1.09','6.1.10','6.1.11','6.1.12')`));
 const before = await pendingTables();
-ok(before.includes("employees") && before.includes("inventory_items") && before.includes("fiscal_params.voucher_seq_mode") && before.includes("third_parties.email"), `detecta lo pendiente: ${before.length} elementos`);
+ok(before.includes("employees") && before.includes("inventory_items") && before.includes("open_item_compensations") && before.includes("fiscal_params.voucher_seq_mode") && before.includes("third_parties.email"), `detecta lo pendiente: ${before.length} elementos`);
 
 let url: string | null = null;
 try { await applyDatabaseUpdates(); } catch (e) { if (e instanceof Redirect) url = decodeURIComponent(e.url); else throw e; }

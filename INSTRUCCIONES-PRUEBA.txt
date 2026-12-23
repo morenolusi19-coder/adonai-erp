@@ -15,10 +15,12 @@ SI YA TIENE EL SISTEMA FUNCIONANDO (actualización)
 1. Sustituya los archivos y súbalos a main. Vercel despliega solo.
 2. Entre como administrador. Si aparece el aviso "Hay actualizaciones pendientes de base de datos",
    abra Administración > Mantenimiento y pulse "Aplicar actualizaciones". Solo crea lo que falta; no toca sus datos.
-3. Pruebe: Nómina, Inventario, los libros en PDF y los comprobantes de retención (ahora con 14 dígitos también para ISLR).
+3. Pruebe: Nómina, Inventario, los libros en PDF, comprobantes de retención y Partidas abiertas.
 4. Revise Nómina > Parámetros de ley (salario mínimo, tasas y topes) y, en Configuración, la unidad tributaria.
    Estos valores son suyos: la normativa está cambiando y usted los ajusta cuando cambien.
 5. Para que las compras entren al inventario, regístrelas contra la cuenta "Inventarios" (1.1.07) y luego haga la entrada en Inventario > Registrar movimiento.
+6. Para probar Partidas abiertas: registre una factura y una nota de crédito para el mismo cliente o proveedor; entre en Operaciones > Partidas abiertas y aplique una parte o todo el crédito a la factura. Verifique los dos saldos, el asiento en Diario y el historial. Luego anule la compensación y compruebe que los saldos regresen.
+7. No anule una factura que tenga pagos o compensaciones activas: primero anule las aplicaciones relacionadas desde Pagos y cobros o Partidas abiertas.
 
 IMPORTANTE
 - No escriba contraseñas en archivos del repositorio ni en conversaciones.

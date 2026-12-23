@@ -1,10 +1,10 @@
 "use server";
-import { and, eq } from "drizzle-orm";
+import { and, eq, or } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db, type Tx } from "@/db";
-import { accounts, companies, fiscalParams, inventoryMovements, journalEntries, taxDocuments, thirdParties } from "@/db/schema";
+import { accounts, companies, fiscalParams, inventoryMovements, journalEntries, openItemCompensations, paymentAllocations, payments, taxDocuments, thirdParties } from "@/db/schema";
 import { AccountingError, audit, postEntry, voidEntry, type LineInput } from "@/lib/accounting/engine";
 import { requireLinks } from "@/lib/accounting/links";
 import { issueVoucher, type VoucherMode } from "@/lib/tax/vouchers";
@@ -140,11 +140,19 @@ export async function voidDocument(fd: FormData) {
   else {
     try {
       await db.transaction(async (tx) => {
-        const [doc] = await tx.select().from(taxDocuments).where(and(eq(taxDocuments.id, id), eq(taxDocuments.companyId, u.companyId)));
+        const [doc] = await tx.select().from(taxDocuments).where(and(eq(taxDocuments.id, id), eq(taxDocuments.companyId, u.companyId))).for("update");
         if (!doc) throw new AccountingError("El documento no existe.");
         kind = doc.kind;
         if (doc.voided) throw new AccountingError("El documento ya está anulado.");
         if (!doc.entryId) throw new AccountingError("El documento no tiene asiento asociado.");
+        const [allocation] = await tx.select({ id: paymentAllocations.id }).from(paymentAllocations)
+          .innerJoin(payments, eq(payments.id, paymentAllocations.paymentId))
+          .where(and(eq(paymentAllocations.documentId, doc.id), eq(payments.companyId, u.companyId), eq(payments.voided, false))).limit(1);
+        if (allocation) throw new AccountingError("El documento tiene pagos o cobros aplicados. Anule primero esos registros en Pagos y cobros.");
+        const [compensation] = await tx.select({ id: openItemCompensations.id }).from(openItemCompensations)
+          .where(and(eq(openItemCompensations.companyId, u.companyId), eq(openItemCompensations.voided, false),
+            or(eq(openItemCompensations.creditDocumentId, doc.id), eq(openItemCompensations.debitDocumentId, doc.id)))).limit(1);
+        if (compensation) throw new AccountingError("El documento participa en una compensacion activa. Anule primero la compensacion en Partidas abiertas.");
         const [inv] = await tx.select({ n: inventoryMovements.number }).from(inventoryMovements).where(and(eq(inventoryMovements.documentId, doc.id), eq(inventoryMovements.voided, false))).limit(1);
         if (inv) throw new AccountingError(`El documento tiene el movimiento de inventario ${inv.n}. Anúlelo primero en Inventario.`);
         const [orig] = await tx.select({ status: journalEntries.status }).from(journalEntries).where(eq(journalEntries.id, doc.entryId));

@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 
 const GROUPS = [
   { title: "GENERAL", items: [["/dashboard", "Panel principal"]] },
-  { title: "OPERACIONES", items: [["/compras", "Compras"], ["/ventas", "Ventas"], ["/terceros", "Clientes y proveedores"], ["/pagos", "Pagos y cobros"]] },
+  { title: "OPERACIONES", items: [["/compras", "Compras"], ["/ventas", "Ventas"], ["/terceros", "Clientes y proveedores"], ["/pagos", "Pagos y cobros"], ["/partidas-abiertas", "Partidas abiertas"]] },
   { title: "NÓMINA", items: [["/nomina", "Nóminas"], ["/nomina/nueva", "Nueva nómina"], ["/nomina/empleados", "Empleados"], ["/nomina/provisiones", "Provisiones laborales"], ["/nomina/parametros", "Parámetros de ley"]] },
   { title: "INVENTARIO", items: [["/inventario", "Artículos y existencias"], ["/inventario/movimiento", "Registrar movimiento"], ["/inventario/kardex", "Kardex"]] },
   { title: "TESORERÍA", items: [["/bancos", "Bancos"], ["/bancos/movimiento", "Movimientos bancarios"]] },

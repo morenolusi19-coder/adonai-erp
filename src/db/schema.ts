@@ -247,6 +247,30 @@ export const paymentAllocations = pgTable("payment_allocations", {
   amount: money("amount"),
 }, (t) => [index("alloc_doc_idx").on(t.documentId), index("alloc_payment_idx").on(t.paymentId)]);
 
+/** Aplicaciones entre notas de credito y facturas/notas de debito del mismo tercero. */
+export const openItemCompensations = pgTable("open_item_compensations", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  companyId: uuid("company_id").notNull().references(() => companies.id),
+  number: text("number").notNull(),
+  date: date("date", { mode: "string" }).notNull(),
+  kind: docKindEnum("kind").notNull(),
+  partyId: uuid("party_id").notNull().references(() => thirdParties.id),
+  /** Documento con saldo acreedor disponible: nota de credito. */
+  creditDocumentId: uuid("credit_document_id").notNull().references(() => taxDocuments.id),
+  /** Documento con saldo deudor pendiente: factura o nota de debito. */
+  debitDocumentId: uuid("debit_document_id").notNull().references(() => taxDocuments.id),
+  amount: money("amount"),
+  entryId: uuid("entry_id").notNull().references(() => journalEntries.id),
+  voided: boolean("voided").notNull().default(false),
+  createdBy: uuid("created_by").references(() => users.id),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (t) => [
+  uniqueIndex("open_comp_number_unique").on(t.companyId, t.number),
+  index("open_comp_credit_idx").on(t.creditDocumentId),
+  index("open_comp_debit_idx").on(t.debitDocumentId),
+  check("open_comp_amount_positive", sql`${t.amount} > 0`),
+]);
+
 export const bankStatementLines = pgTable("bank_statement_lines", {
   id: uuid("id").primaryKey().defaultRandom(),
   companyId: uuid("company_id").notNull().references(() => companies.id),

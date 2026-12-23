@@ -46,6 +46,10 @@ const statements = [
 `CREATE TABLE IF NOT EXISTS payment_allocations (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), payment_id uuid NOT NULL REFERENCES payments(id), document_id uuid NOT NULL REFERENCES tax_documents(id), amount numeric(18,2) NOT NULL DEFAULT 0)`,
 `CREATE INDEX IF NOT EXISTS alloc_doc_idx ON payment_allocations(document_id)`,
 `CREATE INDEX IF NOT EXISTS alloc_payment_idx ON payment_allocations(payment_id)`,
+`CREATE TABLE IF NOT EXISTS open_item_compensations (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), company_id uuid NOT NULL REFERENCES companies(id), number text NOT NULL, date date NOT NULL, kind doc_kind NOT NULL, party_id uuid NOT NULL REFERENCES third_parties(id), credit_document_id uuid NOT NULL REFERENCES tax_documents(id), debit_document_id uuid NOT NULL REFERENCES tax_documents(id), amount numeric(18,2) NOT NULL DEFAULT 0, entry_id uuid NOT NULL REFERENCES journal_entries(id), voided boolean NOT NULL DEFAULT false, created_by uuid REFERENCES users(id), created_at timestamp NOT NULL DEFAULT now(), CONSTRAINT open_comp_amount_positive CHECK (amount > 0))`,
+`CREATE UNIQUE INDEX IF NOT EXISTS open_comp_number_unique ON open_item_compensations(company_id,number)`,
+`CREATE INDEX IF NOT EXISTS open_comp_credit_idx ON open_item_compensations(credit_document_id)`,
+`CREATE INDEX IF NOT EXISTS open_comp_debit_idx ON open_item_compensations(debit_document_id)`,
 `CREATE TABLE IF NOT EXISTS bank_statement_lines (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), company_id uuid NOT NULL REFERENCES companies(id), bank_account_id uuid NOT NULL REFERENCES bank_accounts(id), date date NOT NULL, description text NOT NULL DEFAULT '', reference text NOT NULL DEFAULT '', amount numeric(18,2) NOT NULL, fingerprint text NOT NULL, journal_line_id uuid REFERENCES journal_lines(id), matched_at timestamp, created_at timestamp NOT NULL DEFAULT now())`,
 `CREATE UNIQUE INDEX IF NOT EXISTS bsl_fingerprint_unique ON bank_statement_lines(bank_account_id,fingerprint)`,
 `CREATE UNIQUE INDEX IF NOT EXISTS bsl_journal_line_unique ON bank_statement_lines(journal_line_id)`,
@@ -99,7 +103,7 @@ export async function initializeDatabase(executor: SqlExecutor = db) {
 }
 
 /** Elementos que una instalación actual debe tener; si falta alguno, el administrador ve el aviso de actualización. */
-export const REQUIRED_TABLES = ["login_attempts", "fixed_assets", "depreciation_runs", "depreciation_lines", "payroll_params", "employees", "payroll_runs", "payroll_lines", "payroll_provisions", "inventory_items", "inventory_movements"] as const;
+export const REQUIRED_TABLES = ["login_attempts", "fixed_assets", "depreciation_runs", "depreciation_lines", "payroll_params", "employees", "payroll_runs", "payroll_lines", "payroll_provisions", "inventory_items", "inventory_movements", "open_item_compensations"] as const;
 export const REQUIRED_COLUMNS = [["fiscal_params", "voucher_seq_mode"], ["third_parties", "email"]] as const;
 
 /** Devuelve lo que falta: nombres de tabla ("fixed_assets") o de columna ("third_parties.email"). */

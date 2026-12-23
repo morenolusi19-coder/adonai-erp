@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import Decimal from "decimal.js";
 import { db } from "@/db";
-import { bankAccounts, fiscalParams, journalEntries, paymentAllocations, payments, taxDocuments, thirdParties } from "@/db/schema";
+import { bankAccounts, fiscalParams, journalEntries, openItemCompensations, paymentAllocations, payments, taxDocuments, thirdParties } from "@/db/schema";
 import { AccountingError, audit, postEntry, voidEntry, type LineInput } from "@/lib/accounting/engine";
 import { requireLinks } from "@/lib/accounting/links";
 import { nextSequence } from "@/lib/accounting/sequence";
@@ -42,15 +42,20 @@ export async function registerPayment(raw: unknown): Promise<Result> {
       if (docs.length !== ids.length) throw new AccountingError("Uno de los documentos no existe.");
       const paid = await tx.select({ id: paymentAllocations.documentId, total: sql<string>`sum(${paymentAllocations.amount})` })
         .from(paymentAllocations).innerJoin(payments, eq(payments.id, paymentAllocations.paymentId))
-        .where(and(inArray(paymentAllocations.documentId, ids), eq(payments.voided, false))).groupBy(paymentAllocations.documentId);
+        .where(and(eq(payments.companyId, u.companyId), inArray(paymentAllocations.documentId, ids), eq(payments.voided, false))).groupBy(paymentAllocations.documentId);
       const paidBy = new Map(paid.map((r) => [r.id, D(r.total)]));
+      const compensated = await tx.select({ id: openItemCompensations.debitDocumentId, total: sql<string>`sum(${openItemCompensations.amount})` })
+        .from(openItemCompensations)
+        .where(and(eq(openItemCompensations.companyId, u.companyId), eq(openItemCompensations.voided, false), inArray(openItemCompensations.debitDocumentId, ids)))
+        .groupBy(openItemCompensations.debitDocumentId);
+      const compensatedBy = new Map(compensated.map((r) => [r.id, D(r.total)]));
 
       let total = new Decimal(0);
       for (const a of d.allocations) {
         const doc = docs.find((x) => x.id === a.documentId)!;
         if (doc.kind !== docKind || doc.partyId !== d.partyId) throw new AccountingError(`El documento ${doc.number} no corresponde a ${party.name}.`);
         if (doc.voided || doc.docType === "nota_credito") throw new AccountingError(`El documento ${doc.number} no admite pagos.`);
-        const saldo = D(doc.payable).minus(paidBy.get(doc.id) ?? 0);
+        const saldo = D(doc.payable).minus(paidBy.get(doc.id) ?? 0).minus(compensatedBy.get(doc.id) ?? 0);
         if (D(a.amount).gt(saldo)) throw new AccountingError(`El documento ${doc.number} solo tiene saldo de ${saldo.toFixed(2)}.`);
         total = total.plus(a.amount);
       }
