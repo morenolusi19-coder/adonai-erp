@@ -1,17 +1,28 @@
-ADONAI ERP — INSTALADOR INICIAL PARA PRUEBAS
+ADONAI ERP — CÓMO PUBLICAR ESTA VERSIÓN
 
-1. Sustituye los archivos del repositorio actual por el contenido de esta carpeta.
-2. Guarda los cambios y súbelos a la rama main desde GitHub Desktop.
-3. Espera a que Vercel termine el nuevo despliegue.
-4. Abre la dirección de Adonai ERP. Si la base está vacía, aparecerá la pantalla CONFIGURACIÓN INICIAL.
-5. Completa razón social, RIF, nombre del administrador, usuario y contraseña. La contraseña la eliges tú y debe tener al menos 10 caracteres.
-6. Pulsa INICIALIZAR ADONAI ERP. Al terminar, la aplicación te enviará al inicio de sesión.
+SI ES UNA INSTALACIÓN NUEVA (base Neon vacía)
+1. Sustituya los archivos del repositorio por el contenido de esta carpeta y súbalos a la rama main (GitHub Desktop).
+2. En Vercel > Settings > Environment Variables defina:
+     DATABASE_URL  (cadena de conexión de Neon)
+     AUTH_SECRET   (cadena aleatoria larga)
+     SETUP_TOKEN   (un código inventado por usted, de 16 caracteres o más)
+3. Redespliegue y abra la dirección de la aplicación: aparece CONFIGURACIÓN INICIAL.
+4. Escriba el código de instalación (el valor de SETUP_TOKEN), los datos de la empresa y cree al administrador.
+   La contraseña la elige usted: mínimo 10 caracteres, con letras y números.
+5. Cuando termine, entre con ese usuario. Puede borrar SETUP_TOKEN de Vercel.
+
+SI YA TIENE EL SISTEMA FUNCIONANDO (actualización)
+1. Sustituya los archivos y súbalos a main. Vercel despliega solo.
+2. Entre como administrador. Si aparece el aviso "Hay actualizaciones pendientes de base de datos",
+   abra Administración > Mantenimiento y pulse "Aplicar actualizaciones". Solo crea lo que falta; no toca sus datos.
+3. Pruebe: Nómina, Inventario, los libros en PDF y los comprobantes de retención (ahora con 14 dígitos también para ISLR).
+4. Revise Nómina > Parámetros de ley (salario mínimo, tasas y topes) y, en Configuración, la unidad tributaria.
+   Estos valores son suyos: la normativa está cambiando y usted los ajusta cuando cambien.
+5. Para que las compras entren al inventario, regístrelas contra la cuenta "Inventarios" (1.1.07) y luego haga la entrada en Inventario > Registrar movimiento.
 
 IMPORTANTE
-- No tienes que ejecutar SQL ni comandos para inicializar la base.
-- La variable DATABASE_URL debe seguir configurada en Vercel y apuntar a la nueva base Neon vacía.
-- AUTH_SECRET también debe seguir configurada en Vercel.
-- No compartas ni publiques los valores de esas variables.
-- La inicialización crea las tablas del esquema actual, la empresa, el administrador, los 12 períodos del año y el plan de cuentas base.
-- El instalador solo se habilita mientras no exista un usuario inicializado. Una vez creado el administrador, redirige al login.
-- No ejecutes esta versión sobre una base que contenga datos que quieras conservar.
+- No escriba contraseñas en archivos del repositorio ni en conversaciones.
+- Si en algún momento usó una contraseña que estuvo escrita en la documentación (por ejemplo la de arranque de versiones anteriores),
+  cámbiela ahora en Usuarios y accesos > Mi contraseña. El sistema ya no acepta esa clave para usuarios nuevos.
+- No ejecute el instalador sobre una base con datos que quiera conservar: solo se habilita mientras no exista ningún usuario.
+- No comparta ni publique los valores de DATABASE_URL, AUTH_SECRET ni SETUP_TOKEN.

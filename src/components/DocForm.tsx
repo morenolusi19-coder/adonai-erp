@@ -14,7 +14,7 @@ export default function DocForm({ kind, parties, accounts, rates, taxpayerType, 
   const router = useRouter();
   const [f, setF] = useState({
     docType: "factura", date: defaultDate, partyId: "", number: "", controlNumber: "", affectedNumber: "", accountId: "", concept: "",
-    baseGeneral: "", baseReducida: "", baseLujo: "", exento: "", foreignPaid: "", ivaRetPct: 0, islrPct: 0, applySustraendo: false,
+    baseGeneral: "", baseReducida: "", baseLujo: "", exento: "", foreignPaid: "", ivaRetPct: 0, islrPct: 0, applySustraendo: false, clientVoucher: "",
   });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -31,6 +31,7 @@ export default function DocForm({ kind, parties, accounts, rates, taxpayerType, 
     set({ partyId: id, ivaRetPct: p?.retIvaPct ?? 0, islrPct: p?.retIslrPct ?? 0, applySustraendo: p?.personType === "Natural Residente" });
   }
 
+  const compraKind = kind === "compra";
   async function submit(ev: React.FormEvent) {
     ev.preventDefault(); setBusy(true); setError(null);
     const res = await registerDocument({
@@ -38,6 +39,7 @@ export default function DocForm({ kind, parties, accounts, rates, taxpayerType, 
       affectedNumber: f.docType === "factura" ? undefined : f.affectedNumber, accountId: f.accountId, concept: f.concept,
       baseGeneral: norm(f.baseGeneral), baseReducida: norm(f.baseReducida), baseLujo: norm(f.baseLujo), exento: norm(f.exento),
       foreignPaid: norm(f.foreignPaid), ivaRetPct: f.ivaRetPct, islrPct: f.islrPct, applySustraendo: f.applySustraendo,
+      clientVoucher: compraKind ? undefined : f.clientVoucher || undefined,
     });
     if (res.ok) router.push(`/${kind === "compra" ? "compras" : "ventas"}?anio=${res.date.slice(0, 4)}&mes=${Number(res.date.slice(5, 7))}&ok=${encodeURIComponent("Documento registrado y contabilizado.")}`);
     else { setError(res.error); setBusy(false); }
@@ -82,6 +84,7 @@ export default function DocForm({ kind, parties, accounts, rates, taxpayerType, 
           <label style={{ alignContent: "end", display: "flex", gap: ".5rem", alignItems: "center" }}>
             <input type="checkbox" checked={f.applySustraendo} onChange={(e) => set({ applySustraendo: e.target.checked })} style={{ minWidth: "auto" }} />Descontar sustraendo (persona natural residente)</label>
           {!compra && num("foreignPaid", "Cobrado en divisas (Bs.)", "Base del IGTF")}
+          {!compra && <label>N.º de comprobante de retención de IVA recibido<input value={f.clientVoucher} onChange={(e) => set({ clientVoucher: e.target.value })} maxLength={40} /><small>Si el cliente le retuvo IVA, el número que le entregó.</small></label>}
         </div>
       </div>
       <h2>Resumen</h2>

@@ -9,7 +9,7 @@ export default async function Importar({ searchParams }: { searchParams: Promise
   return (
     <>
       <h1>Importar clientes o proveedores</h1>
-      <p className="lead"><Link href="/terceros">← Clientes y proveedores</Link> · Suba un Excel (.xlsx) con las columnas <strong>RIF</strong>, <strong>Nombre</strong> y, si desea, <strong>Dirección</strong>. Si un RIF ya existe se actualiza; si ya estaba con otra categoría pasa a «ambos».</p>
+      <p className="lead"><Link href="/terceros">← Clientes y proveedores</Link> · Suba un Excel (.xlsx) con las columnas <strong>RIF</strong>, <strong>Nombre</strong> y, si desea, <strong>Dirección</strong> y <strong>Correo</strong>. Si un RIF ya existe se actualiza; si ya estaba con otra categoría pasa a «ambos».</p>
       <Notice error={sp.error} ok={sp.ok} />
       {u.role === "lector" ? <p className="msg err">Su rol no permite importar.</p> : (
         <form action={importParties} className="panel" style={{ display: "grid", gap: "1rem", maxWidth: 520 }} encType="multipart/form-data">

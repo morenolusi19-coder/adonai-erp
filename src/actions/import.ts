@@ -30,9 +30,9 @@ export async function importParties(fd: FormData) {
   const h = grid.findIndex((r) => r.some((c) => norm(c) === "rif") && r.some((c) => /nombre|razon/.test(norm(c))));
   if (h < 0) redirect(`${back}?error=${enc("No se encontró la fila de encabezados: se esperan las columnas RIF y Nombre.")}`);
   const head = grid[h].map(norm);
-  const cRif = head.indexOf("rif"), cName = head.findIndex((c) => /nombre|razon/.test(c)), cAddr = head.findIndex((c) => /direccion/.test(c));
+  const cRif = head.indexOf("rif"), cName = head.findIndex((c) => /nombre|razon/.test(c)), cAddr = head.findIndex((c) => /direccion/.test(c)), cMail = head.findIndex((c) => /correo|email|e-mail/.test(c));
 
-  const byRif = new Map<string, { rif: string; name: string; address: string }>();
+  const byRif = new Map<string, { rif: string; name: string; address: string; email: string }>();
   const errors: string[] = [];
   grid.slice(h + 1).forEach((r, i) => {
     if (!r.some((c) => String(c ?? "").trim())) return;
@@ -40,7 +40,8 @@ export async function importParties(fd: FormData) {
     const name = String(r[cName] ?? "").trim().slice(0, 200);
     if (!/^[VEJPGC]\d{7,10}$/.test(rif)) return void errors.push(`fila ${h + i + 2}: RIF no válido`);
     if (name.length < 3) return void errors.push(`fila ${h + i + 2}: nombre vacío`);
-    byRif.set(rif, { rif, name, address: cAddr >= 0 ? String(r[cAddr] ?? "").trim().slice(0, 300) : "" });
+    const mail = cMail >= 0 ? String(r[cMail] ?? "").trim().slice(0, 120) : "";
+    byRif.set(rif, { rif, name, address: cAddr >= 0 ? String(r[cAddr] ?? "").trim().slice(0, 300) : "", email: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail) ? mail : "" });
   });
   const list = [...byRif.values()];
   if (list.length === 0) redirect(`${back}?error=${enc(errors[0] ?? "El archivo no tiene filas.")}`);
@@ -61,6 +62,7 @@ export async function importParties(fd: FormData) {
           set: {
             name: sql`excluded.name`,
             address: sql`case when excluded.address <> '' then excluded.address else ${thirdParties.address} end`,
+            email: sql`case when excluded.email <> '' then excluded.email else ${thirdParties.email} end`,
             category: sql`case when ${thirdParties.category} = ${cat}::party_category then ${thirdParties.category} else 'ambos'::party_category end`,
           },
         });

@@ -4,10 +4,10 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db, type Tx } from "@/db";
-import { accounts, companies, fiscalParams, journalEntries, taxDocuments, thirdParties } from "@/db/schema";
+import { accounts, companies, fiscalParams, inventoryMovements, journalEntries, taxDocuments, thirdParties } from "@/db/schema";
 import { AccountingError, audit, postEntry, voidEntry, type LineInput } from "@/lib/accounting/engine";
 import { requireLinks } from "@/lib/accounting/links";
-import { nextSequence } from "@/lib/accounting/sequence";
+import { issueVoucher, type VoucherMode } from "@/lib/tax/vouchers";
 import { D, today } from "@/lib/money";
 import { requireUser, WRITERS } from "@/lib/session";
 import { computeDoc, type DocCalc, type Rates } from "@/lib/tax/calc";
@@ -29,6 +29,7 @@ const schema = z.object({
   ivaRetPct: z.coerce.number().refine((v) => [0, 75, 100].includes(v), "La retención de IVA es 0, 75 o 100."),
   islrPct: z.coerce.number().min(0).max(100),
   applySustraendo: z.boolean().default(false),
+  clientVoucher: z.string().trim().max(40).optional(),
 });
 
 type Result = { ok: true; kind: "compra" | "venta"; date: string } | { ok: false; error: string };
@@ -97,9 +98,12 @@ export async function registerDocument(raw: unknown): Promise<Result> {
 
       // Comprobantes de retención (solo cuando la empresa retiene, es decir, en compras).
       let ivaVoucher: string | null = null, islrVoucher: string | null = null;
-      const ym = d.date.slice(0, 7).replace("-", "");
-      if (d.kind === "compra" && c.ivaRet.gt(0)) ivaVoucher = `${ym}${String(await nextSequence(tx, u.companyId, `RIVA-${ym}`)).padStart(8, "0")}`;
-      if (d.kind === "compra" && c.islrRet.gt(0)) islrVoucher = `ISLR-${d.date.slice(0, 4)}-${String(await nextSequence(tx, u.companyId, `RISLR-${d.date.slice(0, 4)}`)).padStart(6, "0")}`;
+      const [fpv] = await tx.select({ m: fiscalParams.voucherSeqMode }).from(fiscalParams).where(eq(fiscalParams.companyId, u.companyId));
+      const mode: VoucherMode = fpv?.m === "mensual" ? "mensual" : "continuo";
+      if (d.kind === "compra" && c.ivaRet.gt(0)) ivaVoucher = await issueVoucher(tx, u.companyId, "iva", d.date, mode);
+      if (d.kind === "compra" && c.islrRet.gt(0)) islrVoucher = await issueVoucher(tx, u.companyId, "islr", d.date, mode);
+      // En ventas, el comprobante de IVA lo emite el cliente: se guarda el número que nos entregó.
+      if (d.kind === "venta" && d.clientVoucher) ivaVoucher = d.clientVoucher;
 
       const label = `${TIPO_LABEL[d.docType]} ${d.kind === "compra" ? "de compra" : "de venta"} ${d.number}`;
       const entry = await postEntry(tx, {
@@ -141,6 +145,8 @@ export async function voidDocument(fd: FormData) {
         kind = doc.kind;
         if (doc.voided) throw new AccountingError("El documento ya está anulado.");
         if (!doc.entryId) throw new AccountingError("El documento no tiene asiento asociado.");
+        const [inv] = await tx.select({ n: inventoryMovements.number }).from(inventoryMovements).where(and(eq(inventoryMovements.documentId, doc.id), eq(inventoryMovements.voided, false))).limit(1);
+        if (inv) throw new AccountingError(`El documento tiene el movimiento de inventario ${inv.n}. Anúlelo primero en Inventario.`);
         const [orig] = await tx.select({ status: journalEntries.status }).from(journalEntries).where(eq(journalEntries.id, doc.entryId));
         if (orig?.status !== "anulado") await voidEntry(tx, { companyId: u.companyId, userId: u.id, entryId: doc.entryId, date: today() });
         await tx.update(taxDocuments).set({ voided: true }).where(eq(taxDocuments.id, doc.id));

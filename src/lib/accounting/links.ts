@@ -15,6 +15,15 @@ export const LINKS = {
   ret_islr_sufrida: ["Retenciones de ISLR a favor", "1.1.06"],
   igtf_por_pagar: ["IGTF por pagar", "2.1.06"],
   resultados_acumulados: ["Resultados acumulados (destino del cierre)", "3.1.03"],
+  nomina_gasto_sueldos: ["Nómina: gasto de sueldos y bonos", "6.1.01"],
+  nomina_gasto_aportes: ["Nómina: gasto de aportes patronales", "6.1.10"],
+  nomina_por_pagar: ["Nómina: sueldos netos por pagar", "2.1.05"],
+  nomina_retenciones: ["Nómina: retenciones y aportes por pagar (IVSS, RPE, FAOV, INCES)", "2.1.08"],
+  nomina_gasto_provision: ["Nómina: gasto de prestaciones y beneficios", "6.1.11"],
+  nomina_provision: ["Nómina: provisiones laborales por pagar", "2.1.09"],
+  inv_inventario: ["Inventario: cuenta de inventarios", "1.1.07"],
+  inv_costo_ventas: ["Inventario: costo de mercancía vendida", "5.1.01"],
+  inv_ajustes: ["Inventario: mermas y ajustes", "6.1.12"],
   gasto_igtf: ["Gasto por IGTF en pagos en divisas", "6.1.09"],
 } as const;
 export type LinkKey = keyof typeof LINKS;

@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
+import { getSessionUser } from "@/lib/session";
 import { dashboardKpis } from "@/lib/accounting/reports";
 import { today } from "@/lib/money";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const s = await auth();
-  if (!s?.user?.companyId) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-  return NextResponse.json(await dashboardKpis(s.user.companyId, today()));
+  const u = await getSessionUser();
+  if (!u) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  return NextResponse.json(await dashboardKpis(u.companyId, today()));
 }

@@ -30,6 +30,7 @@ export default async function Terceros({ searchParams }: { searchParams: Promise
             <label>Retención de ISLR (%)<input className="n" name="retIslrPct" defaultValue="0" inputMode="decimal" /></label>
           </div>
           <label>Dirección fiscal<input name="address" /></label>
+          <label>Correo electrónico <span className="muted">(se imprime en los comprobantes de retención)</span><input name="email" type="email" maxLength={120} /></label>
           <div><button className="primary" type="submit">Guardar</button></div>
         </form>
       )}

@@ -61,7 +61,7 @@ tr.void td { color: var(--muted); text-decoration: line-through; }
 .tag.red { color: var(--red); border-color: #d8a5a1; background: #fff7f6; }
 .tag.green { color: #236b46; border-color: #9fc7ad; background: #f2faf5; }
 
-form.inline, .filters { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; margin: 0 0 1.25rem; }
+form.inline, .filters { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-end; margin: 0 0 1.25rem; }
 label { display: grid; gap: .25rem; font-size: .85rem; color: var(--muted); }
 input, select, textarea { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--rule-strong); border-radius: 5px; padding: .55rem .65rem; min-width: 0; }
 input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #d6b66e; outline-offset: 2px; }
@@ -400,3 +400,5 @@ input, select, textarea, button { font-family: var(--sans); }
   .account-rename-form { min-width: 210px; }
   .account-rename-form input { min-width: 110px; }
 }
+
+.print-logo { display: block; height: 46px; width: auto; margin-bottom: .6rem; }

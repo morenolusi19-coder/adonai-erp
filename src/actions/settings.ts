@@ -14,6 +14,7 @@ const schema = z.object({
   name: z.string().trim().min(3), rif: z.string().trim().toUpperCase().regex(/^[VJGPEC]-?\d{7,10}(-?\d)?$/, "RIF no válido (ej. J-123456789)."),
   address: z.string().trim(), taxpayerType: z.enum(["especial", "ordinario", "formal"]),
   utValue: num(), ivaGeneral: num(100), ivaReducida: num(100), ivaLujo: num(100), igtf: num(100), sustraendoFactor: num(),
+  voucherSeqMode: z.enum(["continuo", "mensual"]).default("continuo"),
 });
 
 export async function saveSettings(fd: FormData) {
@@ -25,7 +26,7 @@ export async function saveSettings(fd: FormData) {
   const d = p.data;
   await db.transaction(async (tx) => {
     await tx.update(companies).set({ name: d.name, rif: d.rif, address: d.address, taxpayerType: d.taxpayerType }).where(eq(companies.id, u.companyId));
-    const fp = { utValue: String(d.utValue), ivaGeneral: String(d.ivaGeneral), ivaReducida: String(d.ivaReducida), ivaLujo: String(d.ivaLujo), igtf: String(d.igtf), sustraendoFactor: String(d.sustraendoFactor), updatedAt: new Date() };
+    const fp = { utValue: String(d.utValue), ivaGeneral: String(d.ivaGeneral), ivaReducida: String(d.ivaReducida), ivaLujo: String(d.ivaLujo), igtf: String(d.igtf), sustraendoFactor: String(d.sustraendoFactor), voucherSeqMode: d.voucherSeqMode, updatedAt: new Date() };
     await tx.insert(fiscalParams).values({ companyId: u.companyId, ...fp }).onConflictDoUpdate({ target: fiscalParams.companyId, set: fp });
     await audit(tx, { companyId: u.companyId, userId: u.id, action: "EDITAR", entity: "configuracion", detail: d });
   });

@@ -6,7 +6,7 @@ export default function StatementView({ s, company, csvHref }: { s: Statement; c
   const n = s.columns.length;
   return (
     <>
-      <div className="print-head"><strong>{company.name}</strong> · RIF {company.rif}<br />{s.title} · {s.subtitle} · Cifras en bolívares</div>
+      <div className="print-head"><img className="print-logo" src="/adonai-logo-completo.png" alt="ADONAI Industrial Group" /><strong>{company.name}</strong> · RIF {company.rif}<br />{s.title} · {s.subtitle} · Cifras en bolívares</div>
       <p className="noprint" style={{ display: "flex", gap: ".75rem" }}>
         <PrintButton />
         <a className="btn" href={csvHref} style={{ background: "var(--cover)" }}>Descargar CSV</a>

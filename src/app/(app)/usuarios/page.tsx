@@ -2,7 +2,7 @@ import { asc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { memberships, users } from "@/db/schema";
 import { requireUser } from "@/lib/session";
-import { changeOwnPassword, createUser, resetUserPassword, setUserActive } from "@/actions/auth";
+import { changeOwnPassword, createUser, resetUserPassword, setUserActive, setUserRole } from "@/actions/auth";
 
 export default async function UsuariosPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const current = await requireUser();
@@ -20,8 +20,8 @@ export default async function UsuariosPage({ searchParams }: { searchParams: Pro
       <p className="lead">Administre las cuentas de acceso y mantenga protegidas las credenciales de ADONAI ERP.</p>
       {sp.error && <p className="msg err">{sp.error}</p>}
       {sp.passwordError && <p className="msg err">{sp.passwordError}</p>}
-      {(sp.created || sp.updated || sp.reset || sp.passwordOk) && <p className="msg ok">
-        {sp.created ? "Usuario creado correctamente." : sp.updated ? "Estado del usuario actualizado." : sp.reset ? "Contraseña restablecida." : "Contraseña actualizada correctamente."}
+      {(sp.created || sp.updated || sp.reset || sp.passwordOk || sp.roleChanged) && <p className="msg ok">
+        {sp.created ? "Usuario creado correctamente." : sp.updated ? "Estado del usuario actualizado." : sp.reset ? "Contraseña restablecida." : sp.roleChanged ? "Rol actualizado." : "Contraseña actualizada correctamente."}
       </p>}
 
       {admin && <>
@@ -54,6 +54,14 @@ export default async function UsuariosPage({ searchParams }: { searchParams: Pro
                   <input type="hidden" name="userId" value={r.id} />
                   <input type="hidden" name="active" value={String(!r.active)} />
                   <button className="ghost" type="submit">{r.active ? "Desactivar" : "Activar"}</button>
+                </form>
+                <form action={setUserRole} className="inline">
+                  <input type="hidden" name="userId" value={r.id} />
+                  <select name="role" defaultValue={r.role} aria-label={`Rol de ${r.username}`}>
+                    <option value="admin">Administrador</option><option value="contador">Contador</option>
+                    <option value="operador">Operador</option><option value="lector">Lector</option>
+                  </select>
+                  <button className="ghost" type="submit">Cambiar rol</button>
                 </form>
                 <details><summary>Restablecer clave</summary>
                   <form action={resetUserPassword} className="inline user-reset">

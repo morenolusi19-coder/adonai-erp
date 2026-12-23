@@ -25,7 +25,7 @@ export async function closeYear(fd: FormData) {
       if (existing) throw new AccountingError(`El ejercicio ${year} ya está cerrado.`);
       const [later] = await tx.select().from(fiscalClosings).where(and(eq(fiscalClosings.companyId, u.companyId), gt(fiscalClosings.year, year), eq(fiscalClosings.voided, false)));
       if (later) throw new AccountingError(`Ya se cerró el ejercicio ${later.year}. Cierre los años en orden.`);
-      const { lines, result } = await closingPlan(u.companyId, year);
+      const { lines, result } = await closingPlan(u.companyId, year, tx);
       if (lines.length === 0) throw new AccountingError(`No hay saldos de ingresos, costos o gastos en ${year}.`);
       const L = await requireLinks(tx, u.companyId, ["resultados_acumulados"]);
 

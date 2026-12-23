@@ -18,7 +18,7 @@ export default async function Configuracion({ searchParams }: { searchParams: Pr
   const links = await db.transaction((tx) => resolveLinks(tx, u.companyId));
   const postable = await db.select({ id: accounts.id, code: accounts.code, name: accounts.name }).from(accounts)
     .where(and(eq(accounts.companyId, u.companyId), eq(accounts.postable, true))).orderBy(asc(accounts.code));
-  const f = fp ?? { utValue: "0", ivaGeneral: "16", ivaReducida: "8", ivaLujo: "15", igtf: "3", sustraendoFactor: "83.3334" };
+  const f = fp ?? { utValue: "0", ivaGeneral: "16", ivaReducida: "8", ivaLujo: "15", igtf: "3", sustraendoFactor: "83.3334", voucherSeqMode: "continuo" };
 
   return (
     <>
@@ -40,6 +40,7 @@ export default async function Configuracion({ searchParams }: { searchParams: Pr
           <label>IVA adicional de lujo (%)<input className="n" name="ivaLujo" defaultValue={f.ivaLujo} disabled={!admin} /></label>
           <label>IGTF (%)<input className="n" name="igtf" defaultValue={f.igtf} disabled={!admin} /></label>
           <label>Factor del sustraendo<input className="n" name="sustraendoFactor" defaultValue={f.sustraendoFactor} disabled={!admin} /></label>
+          <label>Numeración de comprobantes de retención<select name="voucherSeqMode" defaultValue={f.voucherSeqMode} disabled={!admin}><option value="continuo">Correlativo continuo (recomendado)</option><option value="mensual">Reinicia cada mes</option></select></label>
         </div>
         {admin && <div><button className="primary" type="submit">Guardar configuración</button></div>}
       </form>

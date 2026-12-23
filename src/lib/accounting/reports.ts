@@ -11,8 +11,10 @@ export const DEBIT_NATURE: AccountType[] = ["activo", "costo", "gasto"];
 export const notClosing = sql`(${journalEntries.source} <> 'CIERRE' and (${journalEntries.reversalOf} is null or ${journalEntries.reversalOf} not in (select id from journal_entries where source = 'CIERRE')))`;
 
 /** Suma de debe y haber por cuenta en un rango de fechas (los reversos de anulaciones netean solos). */
-export async function totalsByAccount(companyId: string, from: string, to: string, opts: { excludeClosing?: boolean } = {}) {
-  const rows = await db.select({
+export type Q = Pick<typeof db, "select" | "selectDistinctOn">;
+
+export async function totalsByAccount(companyId: string, from: string, to: string, opts: { excludeClosing?: boolean } = {}, q: Q = db) {
+  const rows = await q.select({
     accountId: journalLines.accountId,
     debit: sql<string>`coalesce(sum(${journalLines.debit}), 0)`,
     credit: sql<string>`coalesce(sum(${journalLines.credit}), 0)`,

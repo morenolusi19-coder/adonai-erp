@@ -13,6 +13,7 @@ const schema = z.object({
   rif: z.string().transform((v) => v.toUpperCase().replace(/[-\s]/g, "")).pipe(z.string().regex(/^[VEJPGC]\d{7,10}$/, "RIF no válido (ej. J-123456789).")),
   name: z.string().trim().min(3, "El nombre es muy corto.").max(200),
   address: z.string().trim().max(300).default(""),
+  email: z.string().trim().max(120).email("Correo no válido.").or(z.literal("")).default(""),
   category: z.enum(["proveedor", "cliente", "ambos"]),
   personType: z.enum(["Jurídica Domiciliada", "Natural Residente", "Jurídica No Domiciliada", "Natural No Residente", "Gubernamental"]),
   taxpayerType: z.enum(["Especial", "Ordinario", "Formal", "Exento"]),

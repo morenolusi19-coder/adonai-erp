@@ -27,6 +27,8 @@ export const BASE_CHART: [string, string, T][] = [
   ["2.1.05", "Sueldos y prestaciones por pagar", "pasivo"],
   ["2.1.06", "IGTF por pagar", "pasivo"],
   ["2.1.07", "Impuesto sobre la renta por pagar", "pasivo"],
+  ["2.1.08", "Retenciones y aportes de nómina por pagar", "pasivo"],
+  ["2.1.09", "Provisiones laborales por pagar", "pasivo"],
   ["2.2", "Pasivo no corriente", "pasivo"],
   ["2.2.01", "Préstamos a largo plazo", "pasivo"],
   ["3", "Patrimonio", "patrimonio"],
@@ -53,6 +55,9 @@ export const BASE_CHART: [string, string, T][] = [
   ["6.1.07", "Depreciación", "gasto"],
   ["6.1.08", "Pérdida por diferencial cambiario", "gasto"],
   ["6.1.09", "Comisiones bancarias e IGTF", "gasto"],
+  ["6.1.10", "Aportes patronales (IVSS, paro forzoso, FAOV, INCES)", "gasto"],
+  ["6.1.11", "Prestaciones sociales y beneficios laborales", "gasto"],
+  ["6.1.12", "Mermas y ajustes de inventario", "gasto"],
 ];
 
 export const parentCode = (code: string) => (code.includes(".") ? code.slice(0, code.lastIndexOf(".")) : null);

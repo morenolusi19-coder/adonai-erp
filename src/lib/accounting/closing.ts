@@ -2,14 +2,12 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { accounts } from "@/db/schema";
 import { D } from "@/lib/money";
-import { totalsByAccount } from "./reports";
+import { totalsByAccount, type Q } from "./reports";
 
 /** Saldos de ingresos, costos y gastos del año (sin contar cierres) que el asiento de cierre debe dejar en cero. */
-export async function closingPlan(companyId: string, year: number) {
-  const [list, totals] = await Promise.all([
-    db.select().from(accounts).where(eq(accounts.companyId, companyId)),
-    totalsByAccount(companyId, `${year}-01-01`, `${year}-12-31`, { excludeClosing: true }),
-  ]);
+export async function closingPlan(companyId: string, year: number, q: Q = db) {
+  const list = await q.select().from(accounts).where(eq(accounts.companyId, companyId));
+  const totals = await totalsByAccount(companyId, `${year}-01-01`, `${year}-12-31`, { excludeClosing: true }, q);
   const lines = list
     .filter((a) => a.postable && ["ingreso", "costo", "gasto"].includes(a.type))
     .map((a) => { const t = totals.get(a.id); return { a, net: t ? t.credit.minus(t.debit) : D(0) }; })   // crédito − débito
